@@ -1,0 +1,114 @@
+// Skema database aplikasi Keuangan Pribadi.
+// Aturan penting: setiap tabel data punya `userId` supaya data tiap pengguna terpisah.
+// Semua nominal disimpan sebagai Int (Rupiah utuh, tanpa desimal) agar tidak ada error pembulatan.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum IncomePeriod {
+  WEEKLY // mingguan
+  MONTHLY // bulanan
+}
+
+enum CategoryType {
+  EXPENSE // pengeluaran biasa (makan, bensin, dst.)
+  SAVING // sisihan tabungan
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  name         String
+  passwordHash String // JANGAN simpan password asli, hanya hash bcrypt
+  createdAt    DateTime @default(now())
+
+  sessions     Session[]
+  incomes      Income[]
+  categories   Category[]
+  transactions Transaction[]
+  savingGoals  SavingGoal[]
+}
+
+// Sesi login: token acak disimpan di cookie, dicocokkan dengan tabel ini.
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Pemasukan (gaji, uang saku, bonus) per minggu atau per bulan.
+model Income {
+  id        String       @id @default(cuid())
+  userId    String
+  name      String
+  amount    Int
+  period    IncomePeriod
+  date      DateTime
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+// Kategori besar: Makan, Bensin, Jajan, ..., Tabungan.
+model Category {
+  id        String       @id @default(cuid())
+  userId    String
+  name      String
+  type      CategoryType @default(EXPENSE)
+  color     String       @default("#6366f1")
+  createdAt DateTime     @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+}
+
+// Target tabungan, misalnya "Laptop baru" Rp5.000.000.
+model SavingGoal {
+  id           String    @id @default(cuid())
+  userId       String
+  name         String
+  targetAmount Int
+  deadline     DateTime?
+  createdAt    DateTime  @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+// Satu catatan pengeluaran/sisihan dengan nama rinci, misalnya "Nasi goreng".
+model Transaction {
+  id         String   @id @default(cuid())
+  userId     String
+  categoryId String
+  goalId     String? // diisi bila ini sisihan untuk target tabungan tertentu
+  name       String
+  amount     Int
+  date       DateTime
+  note       String?
+  createdAt  DateTime @default(now())
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  goal     SavingGoal? @relation(fields: [goalId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([categoryId])
+}
