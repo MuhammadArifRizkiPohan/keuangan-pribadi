@@ -33,6 +33,7 @@ model User {
   categories   Category[]
   transactions Transaction[]
   savingGoals  SavingGoal[]
+  aiLogs       AiLog[]
 }
 
 // Sesi login: token acak disimpan di cookie, dicocokkan dengan tabel ini.
@@ -111,4 +112,16 @@ model Transaction {
 
   @@index([userId, date])
   @@index([categoryId])
+}
+
+// Catatan penggunaan AI per user untuk pembatasan kuota harian (rate limit).
+model AiLog {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

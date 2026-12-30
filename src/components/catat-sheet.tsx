@@ -56,7 +56,7 @@ export default function CatatSheet({ tabs }: { tabs: Tab[] }) {
                   ✕
                 </button>
               </div>
-              <div role="tablist" className="grid grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1 text-xs font-medium sm:text-sm dark:bg-zinc-800">
+              <div role="tablist" className="grid grid-cols-5 gap-1 rounded-xl bg-zinc-100 p-1 text-[11px] font-medium sm:text-sm dark:bg-zinc-800">
                 {tabs.map((t) => (
                   <button
                     key={t.id}

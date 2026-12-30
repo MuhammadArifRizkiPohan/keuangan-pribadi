@@ -3,9 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { keluar } from "@/app/actions/auth";
 import { hapusKategori, hapusPemasukan, hapusTarget, hapusTransaksi } from "@/app/actions/data";
+import CatatCepat from "@/components/catat-cepat";
 import CatatSheet from "@/components/catat-sheet";
 import { ChartKategori, ChartTren } from "@/components/charts";
 import { FormKategori, FormPemasukan, FormTarget, FormTransaksi } from "@/components/forms";
+import InsightAI from "@/components/insight-ai";
 import { kelasKartu as kartu } from "@/components/ui";
 import { ambilDashboard } from "@/lib/data";
 import { rupiah } from "@/lib/format";
@@ -116,6 +118,9 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/dashboard">["se
           <Mini ikon="↑" label="Pengeluaran" nilai={r.totalPengeluaran} warna="text-red-600 bg-red-100 dark:bg-red-950" />
           <Mini ikon="🐷" label="Ditabung" nilai={r.totalTabungan} warna="text-sky-600 bg-sky-100 dark:bg-sky-950" />
         </section>
+
+        {/* Evaluasi AI */}
+        <InsightAI key={`${periode.tampilan}-${t ?? ""}`} tampilan={periode.tampilan} tanggal={t} />
 
         {/* Chart */}
         <section className="grid gap-3 md:grid-cols-2">
@@ -260,8 +265,9 @@ async function Isi({ searchParams }: { searchParams: PageProps<"/dashboard">["se
       {/* Tombol + dan bottom sheet untuk mencatat data baru */}
       <CatatSheet
         tabs={[
-          { id: "transaksi", label: "Pengeluaran", konten: <FormTransaksi hariIni={tanggalHariIni} kategori={opsiKategori} target={opsiTarget} /> },
-          { id: "pemasukan", label: "Pemasukan", konten: <FormPemasukan hariIni={tanggalHariIni} /> },
+          { id: "ai", label: "✨ AI", konten: <CatatCepat kategori={opsiKategori} target={opsiTarget} /> },
+          { id: "transaksi", label: "Keluar", konten: <FormTransaksi hariIni={tanggalHariIni} kategori={opsiKategori} target={opsiTarget} /> },
+          { id: "pemasukan", label: "Masuk", konten: <FormPemasukan hariIni={tanggalHariIni} /> },
           { id: "target", label: "Target", konten: <FormTarget /> },
           { id: "kategori", label: "Kategori", konten: <FormKategori /> },
         ]}
